@@ -1,0 +1,15 @@
+JAID ANONYMISATION CHECKLIST
+
+Before uploading the manuscript for double-anonymous review:
+
+[ ] Remove author names, affiliations, acknowledgements, and contact details.
+[ ] Replace self-identifying citations in the text with neutral references where needed.
+[ ] Remove identifying information from headers, footers, and file name.
+[ ] Remove author names and other personal information from document properties.
+[ ] Check that tracked changes and comments do not reveal identities.
+[ ] Check file metadata and embedded objects for identifying details.
+[ ] Keep the corresponding author's details in the submission form, not in the review file.
+[ ] Confirm that the manuscript remains readable and references are complete.
+
+This checklist does not guarantee anonymity. Authors remain responsible for reviewing
+the complete file and any supplementary material before submission.

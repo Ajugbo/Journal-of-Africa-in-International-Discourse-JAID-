@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Publication fee | JAID</title><link rel="stylesheet" href="/style.css">
+</head><body><main class="wrap">
+  <h1>Publication fee</h1>
+  <p>Submission reference: <strong><%= reference %></strong></p>
+  <p>Amount due after acceptance: <strong><%= currency %> <%= amount.toFixed(2) %></strong></p>
+  <p>Payment is processed by Paystack. The journal marks a fee paid only after server-side verification.</p>
+  <% if (message) { %><p class="notice" role="alert"><%= message %></p><% } %>
+  <% if (!message) { %>
+    <form action="" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <button type="submit">Continue to secure Paystack checkout</button>
+    </form>
+  <% } %>
+</main></body></html>

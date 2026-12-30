@@ -1,0 +1,9 @@
+<ul class="article-list">
+  <% articles.forEach((article) => { %>
+    <li>
+      <h3><a href="/articles/<%= article.slug %>/"><%= article.title %></a></h3>
+      <% if (article.authors?.length) { %><p><%= article.authors.map((author) => author.name).join(', ') %></p><% } %>
+      <p><%= article.abstract %></p>
+    </li>
+  <% }) %>
+</ul>

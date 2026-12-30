@@ -1,0 +1,25 @@
+<article class="prose article-page">
+  <p class="eyebrow">Research article<% if (issue) { %> · Vol. <%= issue.volume %>, No. <%= issue.number %> (<%= issue.year %>)<% } %></p>
+  <h1><%= article.title %></h1>
+  <% if (article.authors?.length) { %>
+    <ul class="author-list">
+      <% article.authors.forEach((author) => { %>
+        <li><%= author.name %><% if (author.institution) { %>, <%= author.institution %><% } %><% if (author.orcid) { %> · <a href="<%= author.orcid %>" rel="me">ORCID</a><% } %></li>
+      <% }) %>
+    </ul>
+  <% } %>
+  <p class="meta">
+    <% if (article.published_at) { %>Published <time datetime="<%= new Date(article.published_at).toISOString().slice(0, 10) %>"><%= new Date(article.published_at).toISOString().slice(0, 10) %></time><% } %>
+    <% if (article.first_page) { %> · pp. <%= article.first_page %><% if (article.last_page) { %>–<%= article.last_page %><% } %><% } %>
+    <% if (article.doi) { %> · <a href="https://doi.org/<%= article.doi %>">https://doi.org/<%= article.doi %></a><% } %>
+  </p>
+  <p><a class="button" href="/articles/<%= article.slug %>/article.pdf">Download searchable PDF</a></p>
+  <h2>Abstract</h2>
+  <p class="abstract"><%= article.abstract %></p>
+  <% if (article.keywords) { %><h2>Keywords</h2><p><%= article.keywords %></p><% } %>
+  <p>This article is published under the <a href="https://creativecommons.org/licenses/by/4.0/">Creative Commons Attribution 4.0 International licence (CC BY 4.0)</a>. Authors retain copyright.</p>
+  <h2>Article</h2>
+  <% article.body.split(/\n{2,}/).forEach((paragraph) => { if (paragraph.trim()) { %><p><%= paragraph %></p><% } }) %>
+  <h2>How to cite</h2>
+  <p><%= article.authors?.map((author) => author.name).join(', ') %> (<%= article.published_at ? new Date(article.published_at).getFullYear() : article.year %>). <%= article.title %>. <em><%= site.name %></em><% if (issue) { %>, <%= issue.volume %>(<%= issue.number %>)<% } %><% if (article.first_page) { %>, <%= article.first_page %><% if (article.last_page) { %>–<%= article.last_page %><% } %><% } %><% if (article.doi) { %>. https://doi.org/<%= article.doi %><% } %></p>
+</article>

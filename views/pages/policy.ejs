@@ -1,0 +1,9 @@
+<article class="prose">
+  <% if (site.policiesRequireApproval) { %><p class="draft-banner"><strong>Policy draft</strong> · Pending editorial approval before launch</p><% } %>
+  <p class="eyebrow">Journal policy</p>
+  <h1><%= policy.title %></h1>
+  <% policy.sections.forEach((section) => { %>
+    <h2><%= section.heading %></h2>
+    <% section.paragraphs.forEach((paragraph) => { %><p><%= paragraph %></p><% }) %>
+  <% }) %>
+</article>

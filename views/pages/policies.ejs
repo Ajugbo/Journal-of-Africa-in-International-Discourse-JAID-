@@ -1,0 +1,10 @@
+<section>
+  <p class="eyebrow">Editorial standards</p>
+  <h1>Policies</h1>
+  <% policyList.forEach((policy) => { %>
+    <article class="archive-item">
+      <h2><a href="/policies/<%= policy.slug %>"><%= policy.title %></a></h2>
+      <% if (site.policiesRequireApproval) { %><p class="meta">Draft pending editorial approval</p><% } %>
+    </article>
+  <% }) %>
+</section>

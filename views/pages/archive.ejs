@@ -1,0 +1,20 @@
+<section>
+  <p class="eyebrow">Published research</p>
+  <h1>Archive</h1>
+  <form class="search" action="/archive" method="get" role="search">
+    <label for="q">Search articles</label>
+    <div class="search-row"><input id="q" type="search" name="q" value="<%= search %>" maxlength="100"><button type="submit">Search</button></div>
+  </form>
+  <% if (issues.length) { %>
+    <% issues.forEach((issue) => { %>
+      <article class="archive-item">
+        <h2><a href="/issues/<%= issue.slug %>"><%= issue.title %></a></h2>
+        <p>Volume <%= issue.volume %>, Number <%= issue.number %> (<%= issue.year %>)</p>
+        <% if (issue.description) { %><p><%= issue.description %></p><% } %>
+        <% if (issue.articles.length) { %><%- include('../partials/article-list', { articles: issue.articles }) %><% } %>
+      </article>
+    <% }) %>
+  <% } else { %>
+    <p>No matching published material was found.</p>
+  <% } %>
+</section>
