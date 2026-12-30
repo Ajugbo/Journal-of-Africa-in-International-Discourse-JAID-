@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Submission <%= submission.reference %> | JAID</title><link rel="stylesheet" href="/style.css">
+</head><body><main class="wrap">
+  <p><a href="/editor">← Editor dashboard</a></p>
+  <h1><%= submission.reference %></h1>
+  <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+  <dl class="details">
+    <dt>Author</dt><dd><%= submission.author_name %></dd>
+    <dt>Email</dt><dd><a href="mailto:<%= submission.email %>"><%= submission.email %></a></dd>
+    <dt>Manuscript</dt><dd><%= submission.original_filename %> · <%= Math.ceil(Number(submission.file_size) / 1024) %> KB · <a href="/editor/submissions/<%= submission.id %>/download">Download private file</a></dd>
+    <dt>Received</dt><dd><%= submission.created_at.toISOString() %></dd>
+    <dt>Declarations</dt><dd><%= Object.values(submission.declarations).every(Boolean) ? 'Complete' : 'Incomplete' %></dd>
+    <dt>Fee status</dt><dd><%= submission.payment_status %><% if (submission.fee_amount !== null) { %> · <%= submission.fee_currency %> <%= Number(submission.fee_amount).toFixed(2) %><% } %></dd>
+    <% if (submission.payment_reference) { %><dt>Paystack reference</dt><dd><%= submission.payment_reference %></dd><% } %>
+    <% if (submission.provider_transaction_id) { %><dt>Verified Paystack transaction</dt><dd><%= submission.provider_transaction_id %></dd><% } %>
+    <% if (submission.payment_verified_at) { %><dt>Payment verified</dt><dd><%= submission.payment_verified_at.toISOString() %></dd><% } %>
+    <% if (submission.payment_admin_note) { %><dt>Payment note</dt><dd><%= submission.payment_admin_note %></dd><% } %>
+  </dl>
+  <form action="/editor/submissions/<%= submission.id %>/update" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <label for="country">Verified/corrected country of residence</label><input id="country" name="country" value="<%= submission.country %>" required maxlength="100">
+    <label for="currency">Fee currency (confirm against verified residence)</label>
+    <select id="currency" name="fee_currency" required>
+      <option value="NGN" <%= submission.fee_currency === 'NGN' ? 'selected' : '' %>>NGN — Nigeria</option>
+      <option value="USD" <%= submission.fee_currency === 'USD' ? 'selected' : '' %> <%= feeUsd === null || feeUsd === '' ? 'disabled' : '' %>>USD — outside Nigeria<%= feeUsd === null || feeUsd === '' ? ' (fee not set)' : '' %></option>
+    </select>
+    <label for="review-status">Review status</label>
+    <select id="review-status" name="review_status" required>
+      <% ['submitted','under_review','revision_requested','accepted','rejected'].forEach((status) => { %>
+        <option value="<%= status %>" <%= submission.review_status === status ? 'selected' : '' %>><%= status.replaceAll('_', ' ') %></option>
+      <% }) %>
+    </select>
+    <label for="decision">Decision or editor notes (not sent to author)</label><textarea id="decision" name="editor_decision" rows="6" maxlength="4000"><%= submission.editor_decision || '' %></textarea>
+    <button type="submit">Save decision and status</button>
+    <p>Acceptance sends a decision email. A secure Paystack link is sent only when the applicable fee is configured; no USD link is sent while the international amount is unannounced.</p>
+  </form>
+  <% if (submission.payment_status === 'paid') { %>
+    <section>
+      <h2>Record a completed refund</h2>
+      <p>Issue the refund in Paystack first. This records the completed action in the journal dashboard; it does not initiate a refund.</p>
+      <form action="/editor/submissions/<%= submission.id %>/payment-status" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <input type="hidden" name="payment_status" value="refunded">
+        <label for="refund-note">Paystack refund reference or explanation</label>
+        <textarea id="refund-note" name="note" required maxlength="1000"></textarea>
+        <button type="submit">Record completed refund</button>
+      </form>
+    </section>
+  <% } %>
+  <% if (submission.payment_status === 'pending' && submission.payment_reference) { %>
+    <section>
+      <h2>Reset an abandoned payment</h2>
+      <p>Check this reference in Paystack first. Reset only after confirming that no successful charge occurred.</p>
+      <form action="/editor/submissions/<%= submission.id %>/reset-payment" method="post">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label for="payment-reset-note">Paystack status checked and reason</label>
+        <textarea id="payment-reset-note" name="note" required maxlength="1000"></textarea>
+        <button type="submit">Record check and reset attempt</button>
+      </form>
+    </section>
+  <% } %>
+</main></body></html>

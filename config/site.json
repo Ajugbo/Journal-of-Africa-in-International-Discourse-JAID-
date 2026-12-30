@@ -1,0 +1,21 @@
+{
+  "name": "Journal of Africa in International Discourse",
+  "acronym": "JAID",
+  "description": "An open access, peer-reviewed journal for African scholars and scholars of African affairs.",
+  "baseUrl": null,
+  "contactEmail": null,
+  "publisherName": null,
+  "publisherCountry": null,
+  "issn": null,
+  "privacyRetentionSchedule": null,
+  "preservationService": null,
+  "waiverCriteria": null,
+  "refundTerms": null,
+  "fees": {
+    "nigeriaNgn": 7000,
+    "internationalUsd": null
+  },
+  "editorialBoard": [],
+  "currentIssueId": null,
+  "policiesRequireApproval": true
+}

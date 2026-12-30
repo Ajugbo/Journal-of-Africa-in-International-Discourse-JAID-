@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Editor dashboard | JAID</title><link rel="stylesheet" href="/style.css">
+</head><body><main class="wrap">
+  <p><a href="/">Public journal</a></p>
+  <h1>Editor dashboard</h1>
+  <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+  <form action="/editor/logout" method="post" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Sign out</button></form>
+  <section>
+    <h2>Submissions</h2>
+    <% if (submissions.length) { %>
+      <div class="table-wrap"><table><thead><tr><th>Reference</th><th>Author</th><th>Country</th><th>Received</th><th>Review</th><th>Fee</th></tr></thead><tbody>
+        <% submissions.forEach((submission) => { %><tr>
+          <td><a href="/editor/submissions/<%= submission.id %>"><%= submission.reference %></a></td>
+          <td><%= submission.author_name %></td><td><%= submission.country %></td>
+          <td><time datetime="<%= submission.created_at.toISOString() %>"><%= submission.created_at.toISOString().slice(0, 10) %></time></td>
+          <td><%= submission.review_status %></td>
+          <td><%= submission.payment_status %><% if (submission.fee_amount !== null) { %> · <%= submission.fee_currency %> <%= Number(submission.fee_amount).toFixed(2) %><% } %></td>
+        </tr><% }) %>
+      </tbody></table></div>
+    <% } else { %><p>No submissions yet.</p><% } %>
+  </section>
+  <section>
+    <h2>Create an issue</h2>
+    <form action="/editor/issues" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="issue-title">Title</label><input id="issue-title" name="title" required maxlength="250">
+      <label for="issue-slug">Stable URL slug</label><input id="issue-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*">
+      <label for="volume">Volume</label><input id="volume" name="volume" type="number" min="1" required>
+      <label for="number">Issue number</label><input id="number" name="number" type="number" min="1" required>
+      <label for="year">Year</label><input id="year" name="year" type="number" min="1900" max="2200" required>
+      <label for="issue-description">Description</label><textarea id="issue-description" name="description" rows="3" maxlength="2000"></textarea>
+      <label class="check"><input type="checkbox" name="published"> Publish issue now</label>
+      <button type="submit">Save issue</button>
+    </form>
+  </section>
+  <section>
+    <h2>Issues</h2>
+    <% if (issues.length) { %><ul><% issues.forEach((issue) => { %>
+      <li><%= issue.title %> · <%= issue.published ? 'Published' : 'Draft' %>
+        <form action="/editor/issues/<%= issue.id %>/publish" method="post" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="published" value="<%= issue.published ? 'false' : 'true' %>">
+          <button type="submit"><%= issue.published ? 'Unpublish' : 'Publish' %></button>
+        </form>
+      </li>
+    <% }) %></ul><% } else { %><p>No issues created.</p><% } %>
+  </section>
+  <section>
+    <h2>Create an article</h2>
+    <p>Article text is stored as plain text, escaped on public pages, and included in a searchable PDF. Supply DOI and page numbers only after assignment.</p>
+    <form action="/editor/articles" method="post">
+      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+      <label for="article-title">Title</label><input id="article-title" name="title" required maxlength="500">
+      <label for="article-slug">Stable URL slug</label><input id="article-slug" name="slug" required pattern="[a-z0-9]+(?:-[a-z0-9]+)*">
+      <label for="authors">Authors (JSON array with name and optional institution/orcid)</label><textarea id="authors" name="authors" required rows="3"></textarea>
+      <label for="abstract">Abstract</label><textarea id="abstract" name="abstract" required rows="5" maxlength="10000"></textarea>
+      <label for="keywords">Keywords</label><input id="keywords" name="keywords" maxlength="1000">
+      <label for="doi">DOI (leave blank until assigned)</label><input id="doi" name="doi" maxlength="200">
+      <label for="first-page">First page (if assigned)</label><input id="first-page" name="first_page" maxlength="20">
+      <label for="last-page">Last page (if assigned)</label><input id="last-page" name="last_page" maxlength="20">
+      <label for="issue-id">Issue</label><select id="issue-id" name="issue_id"><option value="">No issue (draft only)</option>
+        <% issues.forEach((issue) => { %><option value="<%= issue.id %>"><%= issue.title %> · Vol. <%= issue.volume %>, No. <%= issue.number %></option><% }) %>
+      </select>
+      <label for="article-body">Article full text</label><textarea id="article-body" name="body" required rows="16" maxlength="200000"></textarea>
+      <label class="check"><input type="checkbox" name="published"> Publish article now (requires an issue)</label>
+      <button type="submit">Save article</button>
+    </form>
+  </section>
+  <section><h2>Articles</h2>
+    <% if (articles.length) { %><ul><% articles.forEach((article) => { %>
+      <li><%= article.title %> · <%= article.published ? 'Published' : 'Draft' %>
+        <form action="/editor/articles/<%= article.id %>/publish" method="post" class="inline-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <input type="hidden" name="published" value="<%= article.published ? 'false' : 'true' %>">
+          <button type="submit"><%= article.published ? 'Unpublish' : 'Publish' %></button>
+        </form>
+      </li>
+    <% }) %></ul><% } else { %><p>No articles created.</p><% } %>
+  </section>
+</main></body></html>

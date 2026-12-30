@@ -1,0 +1,18 @@
+<section>
+  <p class="eyebrow">Journal governance</p>
+  <h1>Editorial board</h1>
+  <% if (site.editorialBoard.length) { %>
+    <div class="card-grid">
+      <% site.editorialBoard.forEach((member) => { %>
+        <article class="card">
+          <h2><%= member.name %></h2>
+          <% if (member.title) { %><p><%= member.title %></p><% } %>
+          <% if (member.institution) { %><p><%= member.institution %></p><% } %>
+          <% if (member.orcid) { %><p><a href="<%= member.orcid %>" rel="me">ORCID profile</a></p><% } %>
+        </article>
+      <% }) %>
+    </div>
+  <% } else { %>
+    <p>Editorial board information will be published when members have confirmed their consent to be listed.</p>
+  <% } %>
+</section>

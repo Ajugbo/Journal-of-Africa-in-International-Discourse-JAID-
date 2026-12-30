@@ -1,0 +1,7 @@
+<article>
+  <p class="eyebrow">Journal issue</p>
+  <h1><%= issue.title %></h1>
+  <p>Volume <%= issue.volume %>, Number <%= issue.number %> (<%= issue.year %>)</p>
+  <% if (issue.description) { %><p class="lede"><%= issue.description %></p><% } %>
+  <% if (articles.length) { %><%- include('../partials/article-list', { articles }) %><% } else { %><p>Articles in this issue are being prepared.</p><% } %>
+</article>

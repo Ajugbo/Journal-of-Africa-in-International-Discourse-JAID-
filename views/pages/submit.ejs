@@ -1,0 +1,29 @@
+<section>
+  <p class="eyebrow">Submit your work</p>
+  <h1>Manuscript submission</h1>
+  <p>No fee is charged when you submit. Manuscripts must be .doc or .docx and no larger than 15 MB. Please anonymize the manuscript before uploading.</p>
+  <p>Review the <a href="/author-guidelines">author guidelines</a>, <a href="/downloads/anonymisation-checklist.txt">anonymisation checklist</a>, <a href="/downloads/manuscript-template.docx">manuscript template</a>, and <a href="/policies/privacy">privacy policy</a> first.</p>
+  <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+  <form action="/submit" method="post" enctype="multipart/form-data">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <div class="honeypot" aria-hidden="true"><label>Leave this field blank <input name="website" tabindex="-1" autocomplete="off"></label></div>
+    <label for="author_name">Corresponding author name <span aria-hidden="true">*</span></label>
+    <input id="author_name" name="author_name" required maxlength="200" autocomplete="name">
+    <label for="email">Email address <span aria-hidden="true">*</span></label>
+    <input id="email" name="email" type="email" required maxlength="254" autocomplete="email">
+    <label for="country">Country of residence <span aria-hidden="true">*</span></label>
+    <input id="country" name="country" required maxlength="100" autocomplete="country-name">
+    <label for="institution">Institution or affiliation (if applicable)</label>
+    <input id="institution" name="institution" maxlength="200">
+    <label for="manuscript">Anonymized manuscript (.doc or .docx, up to 15 MB) <span aria-hidden="true">*</span></label>
+    <input id="manuscript" name="manuscript" type="file" accept=".doc,.docx" required>
+    <fieldset>
+      <legend>Required declarations</legend>
+      <label class="check"><input type="checkbox" name="original_work" required> This work is original, is not under consideration elsewhere, and all listed authors approve this submission.</label>
+      <label class="check"><input type="checkbox" name="interests" required> I have disclosed any competing interests, or confirm there are none.</label>
+      <label class="check"><input type="checkbox" name="ethics" required> Any research involving people or sensitive data has appropriate ethics approval and informed consent; details are provided in the manuscript where applicable.</label>
+      <label class="check"><input type="checkbox" name="privacy_consent" required> I have read the privacy notice and consent to processing this submission for editorial review.</label>
+    </fieldset>
+    <button type="submit">Submit manuscript</button>
+  </form>
+</section>

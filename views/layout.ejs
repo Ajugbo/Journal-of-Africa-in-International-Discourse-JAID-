@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="<%= description || site.description %>">
+  <title><%= title %> | <%= site.acronym %></title>
+  <% if (articleMeta) { %>
+    <meta name="citation_title" content="<%= articleMeta.title %>">
+    <% articleMeta.authors.forEach((author) => { %>
+      <meta name="citation_author" content="<%= author.name %>">
+      <% if (author.institution) { %><meta name="citation_author_institution" content="<%= author.institution %>"><% } %>
+      <% if (author.orcid) { %><meta name="citation_author_orcid" content="<%= author.orcid %>"><% } %>
+    <% }) %>
+    <meta name="citation_journal_title" content="<%= articleMeta.journalTitle %>">
+    <meta name="citation_journal_abbrev" content="<%= articleMeta.journalAbbrev %>">
+    <% if (articleMeta.issn) { %><meta name="citation_issn" content="<%= articleMeta.issn %>"><% } %>
+    <% if (articleMeta.date) { %><meta name="citation_publication_date" content="<%= articleMeta.date %>"><% } %>
+    <% if (articleMeta.volume) { %><meta name="citation_volume" content="<%= articleMeta.volume %>"><meta name="citation_issue" content="<%= articleMeta.number %>"><% } %>
+    <% if (articleMeta.firstPage) { %><meta name="citation_firstpage" content="<%= articleMeta.firstPage %>"><% } %>
+    <% if (articleMeta.lastPage) { %><meta name="citation_lastpage" content="<%= articleMeta.lastPage %>"><% } %>
+    <% if (articleMeta.doi) { %><meta name="citation_doi" content="<%= articleMeta.doi %>"><% } %>
+    <meta name="citation_abstract_html_url" content="<%= articleMeta.abstractUrl %>">
+    <meta name="citation_pdf_url" content="<%= articleMeta.pdfUrl %>">
+    <meta name="citation_language" content="<%= articleMeta.language %>">
+    <meta name="citation_abstract" content="<%= description %>">
+    <meta name="DC.rights" content="https://creativecommons.org/licenses/by/4.0/">
+  <% } %>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header>
+    <div class="wrap">
+      <div class="brand">
+        <a href="/" class="brand-link"><%= site.name %></a>
+        <p><%= site.acronym %> · Open access · Peer-reviewed</p>
+      </div>
+      <nav aria-label="Main navigation">
+        <a href="/about">About</a>
+        <a href="/editorial-board">Editorial board</a>
+        <a href="/current-issue">Current issue</a>
+        <a href="/archive">Archive</a>
+        <a href="/author-guidelines">For authors</a>
+        <a href="/fees">Fees</a>
+        <a href="/policies">Policies</a>
+        <a href="/contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+  <main id="main" class="wrap">
+    <%- bodyHtml %>
+  </main>
+  <footer>
+    <div class="wrap">
+      <p><%= site.acronym %> · <%= site.name %></p>
+      <% if (site.issn) { %><p>ISSN: <%= site.issn %></p><% } %>
+      <% if (site.publisherName && site.publisherCountry) { %><p>Publisher: <%= site.publisherName %> · <%= site.publisherCountry %></p><% } %>
+      <% if (site.contactEmail) { %><p><a href="mailto:<%= site.contactEmail %>"><%= site.contactEmail %></a></p><% } %>
+      <p><a href="/policies">Policies</a> · <a href="/policies/privacy">Privacy</a> · <a href="/policies/copyright">Copyright and licensing</a></p>
+    </div>
+  </footer>
+</body>
+</html>
