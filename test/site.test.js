@@ -30,6 +30,13 @@ test('home page introduces JAID and shows the call for papers, not sample articl
   assert.equal(response.status, 200);
   assert.match(html, /Call for Papers/);
   assert.match(html, /real-world African issues/);
+  assert.match(html, /Quarterly · Open access/);
+  assert.doesNotMatch(html, /Diamond Open Access|Diamond open access/i);
+  assert.match(html, /Subject areas/);
+  assert.match(html, /How to submit/);
+  assert.match(html, /Fees/);
+  assert.match(html, /href="\/" aria-current="page"/);
+  assert.match(html, /<details class="site-menu">/);
   assert.doesNotMatch(html, /Article title goes here|Second article title|0000-0000/);
   assert.equal(response.headers.get('x-powered-by'), null);
   assert.match(response.headers.get('content-security-policy'), /default-src 'self'/);
@@ -48,7 +55,21 @@ test('public information and policy pages render without placeholder links', asy
     const html = await response.text();
     assert.match(html, /<title>/, `${path} should have a page title`);
     assert.doesNotMatch(html, /href="#"/, `${path} should not contain inert placeholder links`);
+    if (path === '/about') assert.match(html, /href="\/about" aria-current="page"/);
+    if (path === '/policies/peer-review') assert.match(html, /href="\/policies" aria-current="page"/);
   }
+});
+
+test('global theme defines the requested palette and styles shared pages', async () => {
+  const response = await fetch(`${baseUrl}/style.css`);
+  const css = await response.text();
+  assert.equal(response.status, 200);
+  for (const color of ['#1F2A6B', '#B4472B', '#E3A62F', '#1E6B4F', '#FBF7F0']) {
+    assert.ok(css.includes(color), `theme should define ${color}`);
+  }
+  assert.match(css, /\.site-menu/);
+  assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /home-card/);
 });
 
 test('fees remain non-payable for USD until configured', async () => {

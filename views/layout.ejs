@@ -37,16 +37,27 @@
         <a href="/" class="brand-link"><%= site.name %></a>
         <p><%= site.acronym %> · Open access · Peer-reviewed</p>
       </div>
-      <nav aria-label="Main navigation">
-        <a href="/about">About</a>
-        <a href="/editorial-board">Editorial board</a>
-        <a href="/current-issue">Current issue</a>
-        <a href="/archive">Archive</a>
-        <a href="/author-guidelines">For authors</a>
-        <a href="/fees">Fees</a>
-        <a href="/policies">Policies</a>
-        <a href="/contact">Contact</a>
-      </nav>
+      <details class="site-menu">
+        <summary>Menu</summary>
+        <nav aria-label="Main navigation">
+          <% [
+            ['/','Home'],
+            ['/about','About'],
+            ['/editorial-board','Editorial board'],
+            ['/current-issue','Current issue'],
+            ['/archive','Archive'],
+            ['/author-guidelines','For authors'],
+            ['/fees','Fees'],
+            ['/policies','Policies'],
+            ['/contact','Contact']
+          ].forEach(([href, label]) => {
+            const isCurrent = href === currentPath ||
+              (href === '/policies' && currentPath.startsWith('/policies/'));
+          %>
+            <a href="<%= href %>" <% if (isCurrent) { %>aria-current="page"<% } %>><%= label %></a>
+          <% }) %>
+        </nav>
+      </details>
     </div>
   </header>
   <main id="main" class="wrap">

@@ -88,6 +88,7 @@ app.use(['/editor', '/pay'], (_req, res, next) => {
 });
 
 app.use((req, res, next) => {
+  res.locals.currentPath = req.path;
   res.locals.csrfToken = '';
   const needsFormToken = req.method === 'GET' &&
     (req.path === '/submit' || req.path === '/editor/login' ||
