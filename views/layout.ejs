@@ -39,9 +39,7 @@
           <span class="brand-copy"><span class="brand-link"><%= site.name %></span><span class="brand-tagline"><%= site.acronym %> · Open access · Peer-reviewed</span></span>
         </a>
       </div>
-      <details class="site-menu">
-        <summary>Menu</summary>
-        <nav aria-label="Main navigation">
+      <nav class="site-menu" aria-label="Main navigation">
           <% [
             ['/','Home'],
             ['/about','About'],
@@ -58,8 +56,7 @@
           %>
             <a href="<%= href %>" <% if (isCurrent) { %>aria-current="page"<% } %>><%= label %></a>
           <% }) %>
-        </nav>
-      </details>
+      </nav>
     </div>
   </header>
   <main id="main" class="wrap">

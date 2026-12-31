@@ -42,7 +42,7 @@ test('home page introduces JAID and shows the call for papers, not sample articl
   assert.match(html, /peer reviewed like other articles/i);
   assert.match(html, /No deadline has been announced/);
   assert.match(html, /href="\/" aria-current="page"/);
-  assert.match(html, /<details class="site-menu">/);
+  assert.match(html, /<nav class="site-menu" aria-label="Main navigation">/);
   assert.doesNotMatch(html, /Article title goes here|Second article title|0000-0000/);
   assert.equal(response.headers.get('x-powered-by'), null);
   assert.match(response.headers.get('content-security-policy'), /default-src 'self'/);
@@ -74,6 +74,7 @@ test('global theme defines the requested palette and styles shared pages', async
     assert.ok(css.includes(color), `theme should define ${color}`);
   }
   assert.match(css, /\.site-menu/);
+  assert.match(css, /\.site-menu\s*\{[^}]*display:\s*flex/s);
   assert.match(css, /prefers-reduced-motion/);
   assert.match(css, /jaid-pattern-drift/);
   assert.match(css, /prefers-reduced-motion: reduce/);
@@ -92,9 +93,12 @@ test('woven logo and matching favicon use the journal palette', async () => {
     assert.equal((svg.match(/<path /g) || []).length, 8);
   }
   const html = await (await fetch(baseUrl)).text();
+  const css = await (await fetch(`${baseUrl}/style.css`)).text();
   assert.match(html, /<img class="brand-mark"[^>]+alt=""/);
+  assert.match(css, /\.brand-mark\s*\{[^}]*background:\s*var\(--warm-white\)/s);
   assert.match(html, /<span class="brand-link">Journal of Africa in International Discourse<\/span>/);
   assert.match(html, /<img class="footer-mark"[^>]+alt=""/);
+  assert.match(html, /<nav class="site-menu" aria-label="Main navigation">[\s\S]*href="\/contact"/);
 });
 
 test('fees remain non-payable for USD until configured', async () => {
