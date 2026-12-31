@@ -1,40 +1,47 @@
 <section class="hero">
-  <p class="eyebrow">Quarterly · Open access</p>
-  <h1>Ideas grounded in Africa’s realities. Scholarship that seeks solutions.</h1>
-  <p class="lede"><%= site.name %> is an open access, peer-reviewed journal for African scholars and scholars of African affairs, including students and practitioners inside and outside academia.</p>
+  <p class="eyebrow"><%= content.fields.eyebrow %></p>
+  <h1><%= content.fields.heading %></h1>
+  <p class="lede"><%= content.fields.intro %></p>
   <p class="hero-actions"><a class="button" href="/submit">Submit a manuscript</a> <a class="button button-secondary" href="/about">About the journal</a></p>
 </section>
 <section aria-labelledby="explore-title">
   <h2 id="explore-title" class="section-heading">Explore JAID</h2>
   <div class="home-cards">
     <article class="home-card home-card-call">
-      <p class="card-kicker">Now welcoming submissions</p>
-      <h3>Call for Papers</h3>
-      <p>Share rigorous, solution-oriented scholarship on real-world African issues. JAID publishes quarterly, with occasional special issues.</p>
-      <a class="card-link" href="/author-guidelines">Read the author guidelines <span aria-hidden="true">→</span></a>
+      <p class="card-kicker"><%= content.fields.callKicker %></p>
+      <h3><%= content.fields.callTitle %></h3>
+      <p><%= content.fields.callBody %></p>
+      <a class="card-link" href="/author-guidelines"><%= content.fields.callLink %> <span aria-hidden="true">→</span></a>
     </article>
     <article class="home-card home-card-subjects">
-      <p class="card-kicker">Wide-ranging perspectives</p>
-      <h3>Subject areas</h3>
-      <p>Humanities, social sciences, and interdisciplinary work on African societies, histories, politics, economies, cultures, and global connections.</p>
-      <a class="card-link" href="/about">Explore our aims and scope <span aria-hidden="true">→</span></a>
+      <p class="card-kicker"><%= content.fields.subjectsKicker %></p>
+      <h3><%= content.fields.subjectsTitle %></h3>
+      <p><%= content.fields.subjectsBody %></p>
+      <a class="card-link" href="/about"><%= content.fields.subjectsLink %> <span aria-hidden="true">→</span></a>
     </article>
     <article class="home-card home-card-submit">
-      <p class="card-kicker">A clear path to publication</p>
-      <h3>How to submit</h3>
-      <p>Prepare an anonymized Word manuscript, review the checklist, and submit securely. There is no fee to submit.</p>
-      <a class="card-link" href="/submit">Prepare your submission <span aria-hidden="true">→</span></a>
+      <p class="card-kicker"><%= content.fields.submitKicker %></p>
+      <h3><%= content.fields.submitTitle %></h3>
+      <p><%= content.fields.submitBody %></p>
+      <a class="card-link" href="/submit"><%= content.fields.submitLink %> <span aria-hidden="true">→</span></a>
     </article>
     <article class="home-card home-card-fees">
-      <p class="card-kicker">Transparent publication charges</p>
-      <h3>Fees</h3>
-      <p>Fees are charged only after acceptance. The Nigeria fee is NGN 7,000; the international USD fee is announced when confirmed.</p>
-      <a class="card-link" href="/fees">View fees and waiver details <span aria-hidden="true">→</span></a>
+      <p class="card-kicker"><%= content.fields.feesKicker %></p>
+      <h3><%= content.fields.feesTitle %></h3>
+      <p><%= content.fields.feesBody %></p>
+      <a class="card-link" href="/fees"><%= content.fields.feesLink %> <span aria-hidden="true">→</span></a>
     </article>
   </div>
 </section>
+<section class="special-issue-call" aria-labelledby="special-issue-title">
+  <p class="card-kicker"><%= content.fields.specialIssueKicker %><% if (!site.specialIssueCallApproved) { %> · Wording pending editor approval<% } %></p>
+  <h2 id="special-issue-title"><%= content.fields.specialIssueTitle %></h2>
+  <p><%= content.fields.specialIssueBody %></p>
+  <p><%= content.fields.specialIssueDetails %></p>
+  <a class="card-link" href="/author-guidelines"><%= content.fields.specialIssueLink %> <span aria-hidden="true">→</span></a>
+</section>
 <section class="journal-links" aria-labelledby="journal-links-title">
-  <h2 id="journal-links-title" class="section-heading">Discover the journal</h2>
+  <h2 id="journal-links-title" class="section-heading"><%= content.fields.discoverTitle %></h2>
   <div class="link-row">
     <a href="/current-issue">Current issue</a>
     <a href="/archive">Browse the archive</a>

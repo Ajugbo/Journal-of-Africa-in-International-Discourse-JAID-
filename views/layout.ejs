@@ -34,8 +34,10 @@
   <header>
     <div class="wrap">
       <div class="brand">
-        <a href="/" class="brand-link"><%= site.name %></a>
-        <p><%= site.acronym %> · Open access · Peer-reviewed</p>
+        <a href="/" class="brand-lockup">
+          <img class="brand-mark" src="/jaid-mark.svg" width="48" height="48" alt="">
+          <span class="brand-copy"><span class="brand-link"><%= site.name %></span><span class="brand-tagline"><%= site.acronym %> · Open access · Peer-reviewed</span></span>
+        </a>
       </div>
       <details class="site-menu">
         <summary>Menu</summary>
@@ -65,7 +67,10 @@
   </main>
   <footer>
     <div class="wrap">
-      <p><%= site.acronym %> · <%= site.name %></p>
+      <div class="footer-brand">
+        <img class="footer-mark" src="/jaid-mark.svg" width="42" height="42" alt="">
+        <p><strong><%= site.name %></strong><br><%= site.acronym %> · Open access · Peer-reviewed</p>
+      </div>
       <% if (site.issn) { %><p>ISSN: <%= site.issn %></p><% } %>
       <% if (site.publisherName && site.publisherCountry) { %><p>Publisher: <%= site.publisherName %> · <%= site.publisherCountry %></p><% } %>
       <% if (site.contactEmail) { %><p><a href="mailto:<%= site.contactEmail %>"><%= site.contactEmail %></a></p><% } %>

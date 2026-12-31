@@ -1,12 +1,12 @@
 <section>
   <p class="eyebrow">Latest research</p>
-  <h1>Current issue</h1>
+  <h1><%= content.fields.heading %></h1>
   <% if (issue) { %>
     <h2><a href="/issues/<%= issue.slug %>"><%= issue.title %></a></h2>
     <p>Volume <%= issue.volume %>, Number <%= issue.number %> (<%= issue.year %>)</p>
     <% if (issue.description) { %><p><%= issue.description %></p><% } %>
     <% if (articles.length) { %><%- include('../partials/article-list', { articles }) %><% } else { %><p>Articles in this issue are being prepared.</p><% } %>
   <% } else { %>
-    <p>No issue has been published yet. Please see the <a href="/">Call for Papers</a>.</p>
+    <p><%= content.fields.emptyMessage %></p>
   <% } %>
 </section>

@@ -10,6 +10,7 @@ import { manuscriptTemplate } from '../src/documents.js';
 import { isAllowedManuscript } from '../src/uploads.js';
 import { paystackKeysMatch, toMinorUnits, verifyPaystackSignature } from '../src/payments.js';
 import { generateArticlePdf } from '../src/article-pdf.js';
+import { createPageContent, flatFieldValues, listEditablePages, validatePageFields } from '../src/page-content.js';
 
 let server;
 let baseUrl;
@@ -35,6 +36,11 @@ test('home page introduces JAID and shows the call for papers, not sample articl
   assert.match(html, /Subject areas/);
   assert.match(html, /How to submit/);
   assert.match(html, /Fees/);
+  assert.match(html, /Special Issue: African Concepts and Theory-Building/);
+  assert.match(html, /Wording pending editor approval/);
+  assert.match(html, /define a concept/);
+  assert.match(html, /peer reviewed like other articles/i);
+  assert.match(html, /No deadline has been announced/);
   assert.match(html, /href="\/" aria-current="page"/);
   assert.match(html, /<details class="site-menu">/);
   assert.doesNotMatch(html, /Article title goes here|Second article title|0000-0000/);
@@ -69,7 +75,26 @@ test('global theme defines the requested palette and styles shared pages', async
   }
   assert.match(css, /\.site-menu/);
   assert.match(css, /prefers-reduced-motion/);
+  assert.match(css, /jaid-pattern-drift/);
+  assert.match(css, /prefers-reduced-motion: reduce/);
+  assert.doesNotMatch(css, /\.article-page[^}]*animation/);
   assert.match(css, /home-card/);
+});
+
+test('woven logo and matching favicon use the journal palette', async () => {
+  for (const path of ['/jaid-mark.svg', '/favicon.svg']) {
+    const response = await fetch(`${baseUrl}${path}`);
+    const svg = await response.text();
+    assert.equal(response.status, 200);
+    assert.match(svg, /#1F2A6B/);
+    assert.match(svg, /#B4472B/);
+    assert.match(svg, /#E3A62F/);
+    assert.equal((svg.match(/<path /g) || []).length, 8);
+  }
+  const html = await (await fetch(baseUrl)).text();
+  assert.match(html, /<img class="brand-mark"[^>]+alt=""/);
+  assert.match(html, /<span class="brand-link">Journal of Africa in International Discourse<\/span>/);
+  assert.match(html, /<img class="footer-mark"[^>]+alt=""/);
 });
 
 test('fees remain non-payable for USD until configured', async () => {
@@ -183,6 +208,80 @@ test('Paystack helpers enforce matching test/live keys, signatures, and exact mi
   const changedSignature = `${signature[0] === '0' ? '1' : '0'}${signature.slice(1)}`;
   assert.equal(verifyPaystackSignature(body, changedSignature, secret), false);
   assert.equal(verifyPaystackSignature(Buffer.from('different'), signature, secret), false);
+});
+
+test('page editor accepts only known plain-text fields and preserves structured pages', () => {
+  const defaults = createPageContent(site);
+  const page = defaults.home;
+  const submitted = flatFieldValues(page.fields);
+  submitted.heading = 'A revised journal heading';
+  const updated = validatePageFields(page, submitted);
+  assert.equal(updated.heading, 'A revised journal heading');
+  assert.equal(updated.callTitle, page.fields.callTitle);
+  assert.throws(() => validatePageFields(page, { ...submitted, unexpected: 'value' }), /do not match/);
+  assert.throws(() => validatePageFields(page, { ...submitted, heading: '<script>alert(1)</script>' }), /plain text/);
+  assert.throws(() => validatePageFields(page, { ...submitted, heading: 'x'.repeat(8001) }), /8,000/);
+  const policy = defaults['policy:peer-review'];
+  const policyFields = flatFieldValues(policy.fields);
+  policyFields['sections.0.heading'] = 'Edited review process';
+  assert.equal(validatePageFields(policy, policyFields).sections[0].heading, 'Edited review process');
+  assert.ok(listEditablePages(defaults).some((entry) => entry.key === 'policy:peer-review'));
+});
+
+test('editor page editing and unsaved previews are protected', async () => {
+  const response = await fetch(`${baseUrl}/editor/pages`, { redirect: 'manual' });
+  assert.equal(response.status, 302);
+  assert.equal(response.headers.get('location'), '/editor/login');
+  const preview = await fetch(`${baseUrl}/editor/pages/preview`, {
+    method: 'POST',
+    redirect: 'manual'
+  });
+  assert.equal(preview.status, 302);
+  assert.equal(preview.headers.get('location'), '/editor/login');
+});
+
+test('authenticated editor preview renders updated copy without saving it', async () => {
+  const previousPassword = process.env.EDITOR_PASSWORD;
+  process.env.EDITOR_PASSWORD = 'test-editor-password';
+  try {
+    const loginPage = await fetch(`${baseUrl}/editor/login`);
+    const loginHtml = await loginPage.text();
+    const loginToken = loginHtml.match(/name="_csrf" value="([a-f0-9]{64})"/)?.[1];
+    const initialCookie = loginPage.headers.get('set-cookie')?.split(';')[0];
+    assert.ok(loginToken);
+    assert.ok(initialCookie);
+
+    const login = await fetch(`${baseUrl}/editor/login`, {
+      method: 'POST',
+      redirect: 'manual',
+      headers: { Cookie: initialCookie, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({ _csrf: loginToken, password: process.env.EDITOR_PASSWORD })
+    });
+    assert.equal(login.status, 302);
+    const editorCookie = login.headers.get('set-cookie')?.split(';')[0];
+    assert.ok(editorCookie);
+
+    const editorPage = await fetch(`${baseUrl}/editor/login`, { headers: { Cookie: editorCookie } });
+    const editorHtml = await editorPage.text();
+    const csrfToken = editorHtml.match(/name="_csrf" value="([a-f0-9]{64})"/)?.[1];
+    assert.ok(csrfToken);
+
+    const fields = flatFieldValues(createPageContent(site).home.fields);
+    fields.heading = 'Preview-only heading';
+    const body = new URLSearchParams({ _csrf: csrfToken, page_key: 'home' });
+    for (const [name, value] of Object.entries(fields)) body.set(`field.${name}`, value);
+    const preview = await fetch(`${baseUrl}/editor/pages/preview`, {
+      method: 'POST',
+      headers: { Cookie: editorCookie, 'Content-Type': 'application/x-www-form-urlencoded' },
+      body
+    });
+    const previewHtml = await preview.text();
+    assert.equal(preview.status, 200);
+    assert.match(previewHtml, /Preview-only heading/);
+  } finally {
+    if (previousPassword === undefined) delete process.env.EDITOR_PASSWORD;
+    else process.env.EDITOR_PASSWORD = previousPassword;
+  }
 });
 
 test('article PDF embeds Unicode text mappings for searchable text', async () => {

@@ -1,6 +1,6 @@
 <section>
   <p class="eyebrow">Journal governance</p>
-  <h1>Editorial board</h1>
+  <h1><%= content.fields.heading %></h1>
   <% if (site.editorialBoard.length) { %>
     <div class="card-grid">
       <% site.editorialBoard.forEach((member) => { %>
@@ -13,6 +13,6 @@
       <% }) %>
     </div>
   <% } else { %>
-    <p>Editorial board information will be published when members have confirmed their consent to be listed.</p>
+    <p><%= content.fields.emptyMessage %></p>
   <% } %>
 </section>

@@ -17,5 +17,6 @@
   },
   "editorialBoard": [],
   "currentIssueId": null,
+  "specialIssueCallApproved": false,
   "policiesRequireApproval": true
 }

@@ -17,10 +17,12 @@ import { manuscriptTemplate } from './documents.js';
 import { getPolicies } from './policies.js';
 import { paystackKeysMatch, toMinorUnits, verifyPaystackSignature } from './payments.js';
 import { generateArticlePdf } from './article-pdf.js';
+import { createPageContent, flatFieldValues, listEditablePages, validatePageFields } from './page-content.js';
 
 const app = express();
 const root = path.dirname(fileURLToPath(import.meta.url));
 const policies = getPolicies(site);
+const pageDefaults = createPageContent(site);
 const pgSession = connectPgSimple(session);
 const upload = multer({
   storage: multer.memoryStorage(),
@@ -150,6 +152,28 @@ function validSlug(value) {
   return typeof value === 'string' && /^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(value) && value.length <= 120;
 }
 
+async function loadPageContent(pageKey) {
+  const defaults = pageDefaults[pageKey];
+  if (!defaults) throw new Error(`Unknown editable page: ${pageKey}`);
+  if (!process.env.DATABASE_URL) return defaults;
+  const { rows } = await query('SELECT content FROM page_content WHERE page_key = $1', [pageKey]);
+  if (!rows[0]) return defaults;
+  return {
+    ...defaults,
+    fields: validatePageFields(defaults, flatFieldValues(rows[0].content))
+  };
+}
+
+function postedPageFields(body) {
+  return Object.fromEntries(Object.entries(body)
+    .filter(([key]) => key.startsWith('field.'))
+    .map(([key, value]) => [key.slice('field.'.length), value]));
+}
+
+function editablePage(pageKey) {
+  return Object.hasOwn(pageDefaults, pageKey) ? pageDefaults[pageKey] : null;
+}
+
 function normalizeAuthors(value) {
   let authors;
   try {
@@ -184,13 +208,30 @@ app.get('/health', async (_req, res) => {
   }
 });
 
-app.get('/', (_req, res, next) => renderPage(res, next, 'home', { title: site.name }));
+app.get('/', async (_req, res, next) => {
+  try {
+    renderPage(res, next, 'home', { content: await loadPageContent('home'), title: site.name });
+  } catch (error) {
+    next(error);
+  }
+});
 
-app.get('/about', (_req, res, next) => renderPage(res, next, 'about', { title: 'About and aims and scope' }));
-app.get('/editorial-board', (_req, res, next) => renderPage(res, next, 'editorial-board', { title: 'Editorial board' }));
-app.get('/author-guidelines', (_req, res, next) => renderPage(res, next, 'guidelines', { title: 'Author guidelines' }));
-app.get('/fees', (_req, res, next) => renderPage(res, next, 'fees', { title: 'Fees, waivers, and refunds' }));
-app.get('/contact', (_req, res, next) => renderPage(res, next, 'contact', { title: 'Contact' }));
+for (const [route, view, key] of [
+  ['/about', 'about', 'about'],
+  ['/editorial-board', 'editorial-board', 'editorial-board'],
+  ['/author-guidelines', 'guidelines', 'author-guidelines'],
+  ['/fees', 'fees', 'fees'],
+  ['/contact', 'contact', 'contact']
+]) {
+  app.get(route, async (_req, res, next) => {
+    try {
+      const content = await loadPageContent(key);
+      renderPage(res, next, view, { content, title: content.title });
+    } catch (error) {
+      next(error);
+    }
+  });
+}
 
 async function fetchCurrentIssue() {
   const result = site.currentIssueId
@@ -201,11 +242,12 @@ async function fetchCurrentIssue() {
 
 app.get('/current-issue', async (_req, res, next) => {
   try {
+    const content = await loadPageContent('current-issue');
     const issue = await fetchCurrentIssue();
     const articles = issue
       ? (await query('SELECT * FROM articles WHERE issue_id = $1 AND published = TRUE ORDER BY published_at, id', [issue.id])).rows
       : [];
-    renderPage(res, next, 'current-issue', { issue, articles, title: 'Current issue' });
+    renderPage(res, next, 'current-issue', { content, issue, articles, title: content.title });
   } catch (error) {
     next(error);
   }
@@ -213,6 +255,7 @@ app.get('/current-issue', async (_req, res, next) => {
 
 app.get('/archive', async (req, res, next) => {
   try {
+    const content = await loadPageContent('archive');
     const search = cleanText(req.query.q, 100);
     const parameters = [];
     let filter = '';
@@ -231,7 +274,7 @@ app.get('/archive', async (req, res, next) => {
       ...issue,
       articles: articles.filter((article) => article.issue_id === issue.id)
     })).filter((issue) => !search || issue.articles.length);
-    renderPage(res, next, 'archive', { issues: mapped, search, title: 'Archive' });
+    renderPage(res, next, 'archive', { content, issues: mapped, search, title: content.title });
   } catch (error) {
     next(error);
   }
@@ -308,14 +351,23 @@ app.get('/articles/:slug/article.pdf', async (req, res, next) => {
 });
 
 app.get('/policies/:slug', (req, res, next) => {
-  const policy = policies[req.params.slug];
-  if (!policy) return renderPage(res, next, 'not-found', { title: 'Page not found' }, 404);
-  renderPage(res, next, 'policy', { policy, title: policy.title });
+  const pageKey = `policy:${req.params.slug}`;
+  if (!editablePage(pageKey)) return renderPage(res, next, 'not-found', { title: 'Page not found' }, 404);
+  loadPageContent(pageKey).then((content) => {
+    renderPage(res, next, 'policy', { policy: content.fields, title: content.fields.title });
+  }).catch(next);
 });
-app.get('/policies', (_req, res, next) => renderPage(res, next, 'policies', {
-  policyList: Object.entries(policies).map(([slug, policy]) => ({ slug, title: policy.title })),
-  title: 'Journal policies'
-}));
+app.get('/policies', async (_req, res, next) => {
+  try {
+    const policyList = await Promise.all(Object.keys(policies).map(async (slug) => ({
+      slug,
+      title: (await loadPageContent(`policy:${slug}`)).fields.title
+    })));
+    renderPage(res, next, 'policies', { policyList, title: 'Journal policies' });
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.get('/downloads/manuscript-template.docx', async (_req, res, next) => {
   try {
@@ -364,18 +416,27 @@ app.get('/sitemap.xml', async (_req, res, next) => {
   }
 });
 
-app.get('/submit', (req, res, next) => renderPage(res, next, 'submit', {
-  title: 'Submit a manuscript',
-  message: cleanText(req.query.message, 300)
-}));
+app.get('/submit', async (req, res, next) => {
+  try {
+    const content = await loadPageContent('submit');
+    renderPage(res, next, 'submit', {
+      content,
+      title: content.title,
+      message: cleanText(req.query.message, 300)
+    });
+  } catch (error) {
+    next(error);
+  }
+});
 
 app.post('/submit', submissionLimiter, upload.single('manuscript'), requireCsrf, async (req, res, next) => {
   let objectKey;
   let submissionSaved = false;
   try {
+    const content = await loadPageContent('submit');
     if (req.body.website) {
       return renderPage(res, next, 'submit', {
-        title: 'Submit a manuscript',
+        content, title: content.title,
         message: 'Submission could not be accepted. Please review the form and try again.'
       }, 400);
     }
@@ -388,18 +449,18 @@ app.post('/submit', submissionLimiter, upload.single('manuscript'), requireCsrf,
     if (!authorName || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || !country ||
         !file || declarations.some((field) => req.body[field] !== 'on')) {
       return renderPage(res, next, 'submit', {
-        title: 'Submit a manuscript',
+        content, title: content.title,
         message: 'Complete all required fields, declarations, and attach a .doc or .docx manuscript.'
       }, 400);
     }
     if (!(await isAllowedManuscript(file))) {
       return renderPage(res, next, 'submit', {
-        title: 'Submit a manuscript',
+        content, title: content.title,
         message: 'The uploaded file does not appear to be a valid Word document. Please select a valid .doc or .docx file.'
       }, 400);
     }
     if (file.size === 0) {
-      return renderPage(res, next, 'submit', { title: 'Submit a manuscript', message: 'The selected file is empty.' }, 400);
+      return renderPage(res, next, 'submit', { content, title: content.title, message: 'The selected file is empty.' }, 400);
     }
     assertStorageConfigured();
     assertMailConfigured();
@@ -436,7 +497,7 @@ app.post('/submit', submissionLimiter, upload.single('manuscript'), requireCsrf,
     } catch (emailError) {
       console.error(`Submission confirmation email failed for ${reference}:`, emailError.message);
       return renderPage(res, next, 'submit', {
-        title: 'Submission received',
+        content, title: content.title,
         message: `Your manuscript is safely received as ${reference}, but the confirmation email could not be delivered. Please save this reference.`
       }, 202);
     }
@@ -456,7 +517,7 @@ app.post('/submit', submissionLimiter, upload.single('manuscript'), requireCsrf,
 });
 
 app.get('/editor/login', (req, res, next) => {
-  res.render('editor/login', { csrfToken: req.session.csrfToken }, (error, html) => {
+  res.render('editor/login', { csrfToken: req.session.csrfToken, message: null }, (error, html) => {
     if (error) return next(error);
     res.send(html);
   });
@@ -489,6 +550,153 @@ app.post('/editor/login', rateLimit({
 
 app.post('/editor/logout', requireEditor, requireCsrf, (req, res, next) => {
   req.session.destroy((error) => error ? next(error) : res.redirect('/'));
+});
+
+app.get('/editor/pages', requireEditor, async (req, res, next) => {
+  try {
+    const pageKey = cleanText(req.query.page, 120) || 'home';
+    if (!editablePage(pageKey)) return res.status(404).send('Editable page not found.');
+    const content = await loadPageContent(pageKey);
+    const saved = process.env.DATABASE_URL
+      ? (await query('SELECT page_key, content FROM page_content')).rows
+      : [];
+    const savedPages = new Map(saved.map((row) => [row.page_key, row.content]));
+    const pageList = listEditablePages(pageDefaults).map(({ key, title }) => {
+      const savedFields = savedPages.get(key);
+      return {
+        key,
+        title: savedFields?.heading || savedFields?.title || title
+      };
+    });
+    const selectedPage = listEditablePages({ [pageKey]: content })[0];
+    const history = (await query(
+      'SELECT version FROM page_content_revisions WHERE page_key = $1 ORDER BY id DESC LIMIT 1',
+      [pageKey]
+    )).rows[0];
+    res.render('editor/pages', {
+      site, csrfToken: req.session.csrfToken, pageList, selectedPage,
+      fields: selectedPage.fields, pageKey, undoAvailable: Boolean(history),
+      message: cleanText(req.query.message, 300)
+    });
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/editor/pages/preview', requireEditor, requireCsrf, async (req, res, next) => {
+  try {
+    const pageKey = cleanText(req.body.page_key, 120);
+    const defaults = editablePage(pageKey);
+    if (!defaults) return res.status(400).send('Select a valid page to preview.');
+    const fields = validatePageFields(defaults, postedPageFields(req.body));
+    const preview = { ...defaults, fields };
+    const title = pageKey.startsWith('policy:') ? fields.title : defaults.title;
+    const previewData = { content: preview, title: `Preview: ${title}` };
+    const view = pageKey.startsWith('policy:') ? 'policy' : {
+      home: 'home',
+      about: 'about',
+      'editorial-board': 'editorial-board',
+      'current-issue': 'current-issue',
+      archive: 'archive',
+      'author-guidelines': 'guidelines',
+      fees: 'fees',
+      submit: 'submit',
+      contact: 'contact'
+    }[pageKey];
+    if (!view) return res.status(400).send('This page cannot be previewed.');
+    if (pageKey.startsWith('policy:')) previewData.policy = fields;
+    if (pageKey === 'current-issue') Object.assign(previewData, { issue: null, articles: [] });
+    if (pageKey === 'archive') Object.assign(previewData, { issues: [], search: '' });
+    if (pageKey === 'submit') Object.assign(previewData, {
+      previewMode: true, csrfToken: req.session.csrfToken, message: null
+    });
+    renderPage(res, next, view, previewData);
+  } catch (error) {
+    next(error);
+  }
+});
+
+app.post('/editor/pages/save', requireEditor, requireCsrf, async (req, res, next) => {
+  const pageKey = cleanText(req.body.page_key, 120);
+  const defaults = editablePage(pageKey);
+  if (!defaults) return res.status(400).send('Select a valid page to edit.');
+  let client;
+  try {
+    const fields = validatePageFields(defaults, postedPageFields(req.body));
+    client = await getPool().connect();
+    await client.query('BEGIN');
+    await client.query(
+      `INSERT INTO page_content (page_key, content, version) VALUES ($1, $2::jsonb, 1)
+       ON CONFLICT (page_key) DO NOTHING`,
+      [pageKey, JSON.stringify(defaults.fields)]
+    );
+    const current = (await client.query(
+      'SELECT content, version FROM page_content WHERE page_key = $1 FOR UPDATE',
+      [pageKey]
+    )).rows[0];
+    await client.query(
+      'INSERT INTO page_content_revisions (page_key, content, version) VALUES ($1, $2::jsonb, $3)',
+      [pageKey, JSON.stringify(current.content), current.version]
+    );
+    const updated = await client.query(
+      `UPDATE page_content SET content = $1::jsonb, version = version + 1, updated_at = NOW()
+       WHERE page_key = $2 RETURNING version`,
+      [JSON.stringify(fields), pageKey]
+    );
+    await client.query(
+      `DELETE FROM page_content_revisions WHERE page_key = $1 AND id NOT IN (
+        SELECT id FROM page_content_revisions WHERE page_key = $1 ORDER BY id DESC LIMIT 50
+      )`,
+      [pageKey]
+    );
+    await client.query('COMMIT');
+    res.redirect(`/editor/pages?page=${encodeURIComponent(pageKey)}&message=${encodeURIComponent(`Saved version ${updated.rows[0].version}.`)}`);
+  } catch (error) {
+    if (client) await client.query('ROLLBACK');
+    next(error);
+  } finally {
+    client?.release();
+  }
+});
+
+app.post('/editor/pages/undo', requireEditor, requireCsrf, async (req, res, next) => {
+  const pageKey = cleanText(req.body.page_key, 120);
+  if (!editablePage(pageKey)) return res.status(400).send('Select a valid page to undo.');
+  let client;
+  try {
+    client = await getPool().connect();
+    await client.query('BEGIN');
+    const current = (await client.query(
+      'SELECT version FROM page_content WHERE page_key = $1 FOR UPDATE',
+      [pageKey]
+    )).rows[0];
+    if (!current) {
+      await client.query('ROLLBACK');
+      return res.redirect(`/editor/pages?page=${encodeURIComponent(pageKey)}&message=${encodeURIComponent('There are no saved edits to undo.')}`);
+    }
+    const previous = (await client.query(
+      `SELECT id, content FROM page_content_revisions
+       WHERE page_key = $1 ORDER BY id DESC LIMIT 1 FOR UPDATE`,
+      [pageKey]
+    )).rows[0];
+    if (!previous) {
+      await client.query('ROLLBACK');
+      return res.redirect(`/editor/pages?page=${encodeURIComponent(pageKey)}&message=${encodeURIComponent('There are no saved edits to undo.')}`);
+    }
+    const safePrevious = validatePageFields(pageDefaults[pageKey], flatFieldValues(previous.content));
+    await client.query(
+      'UPDATE page_content SET content = $1::jsonb, version = version + 1, updated_at = NOW() WHERE page_key = $2',
+      [JSON.stringify(safePrevious), pageKey]
+    );
+    await client.query('DELETE FROM page_content_revisions WHERE id = $1', [previous.id]);
+    await client.query('COMMIT');
+    res.redirect(`/editor/pages?page=${encodeURIComponent(pageKey)}&message=${encodeURIComponent('Undid the last saved edit.')}`);
+  } catch (error) {
+    if (client) await client.query('ROLLBACK');
+    next(error);
+  } finally {
+    client?.release();
+  }
 });
 
 app.get('/editor', requireEditor, async (req, res, next) => {

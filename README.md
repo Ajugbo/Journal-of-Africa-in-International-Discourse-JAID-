@@ -103,7 +103,8 @@ the figures above are indicative and were not verified against a live quote.
 Database uploads are held in memory only while a request is processed and are
 written to the configured private S3-compatible bucket; they are never stored
 on the web host's local filesystem. PostgreSQL holds submission metadata,
-editorial decisions, issues, articles, sessions, and verified payment state.
+editorial decisions, issues, articles, sessions, verified payment state, and
+editable public-page/policy content with revision history.
 
 ## Main routes
 
@@ -111,6 +112,8 @@ editorial decisions, issues, articles, sessions, and verified payment state.
   `/author-guidelines`, `/fees`, `/submit`, and `/contact`
 - Policies: `/policies` and the eight policy pages listed there
 - Editor dashboard: `/editor/login`
+- Protected text editor: `/editor/pages` (database-backed revisions, preview,
+  and undo; accepts plain text only)
 - Crawlability: `/robots.txt` and `/sitemap.xml`
 - Published articles: `/articles/:slug/`, with a searchable PDF at
   `/articles/:slug/article.pdf`

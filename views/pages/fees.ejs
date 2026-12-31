@@ -1,11 +1,11 @@
 <section class="prose">
   <p class="eyebrow">Publication charges</p>
-  <h1>Fees, waivers, and refunds</h1>
-  <p>No submission or review fee is charged. An acceptance fee is charged only after a manuscript is accepted, and publication is not delayed because of an unpaid fee while a manuscript is under review.</p>
+  <h1><%= content.fields.heading %></h1>
+  <p><%= content.fields.intro %></p>
   <ul>
     <li>Authors resident in Nigeria: NGN <%= site.fees.nigeriaNgn.toLocaleString('en-NG') %>.</li>
     <li>Authors resident outside Nigeria: <%= site.fees.internationalUsd === null || site.fees.internationalUsd === '' ? 'USD fee to be announced.' : `USD ${Number(site.fees.internationalUsd).toFixed(2)}.` %></li>
   </ul>
-  <p>The editor verifies the author’s country of residence and currency before issuing a secure Paystack payment link. No USD payment link is sent until the USD fee is set and test payments are verified.</p>
-  <p>Authors may request a waiver or refund under the journal’s <a href="/policies/fee-waivers">fee waiver and refund policy</a>. A fee does not influence editorial decisions.</p>
+  <p><%= content.fields.residenceText %></p>
+  <p><%= content.fields.waiversText %> <a href="/policies/fee-waivers">Read the fee waiver and refund policy</a>.</p>
 </section>

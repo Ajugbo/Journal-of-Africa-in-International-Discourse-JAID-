@@ -1,4 +1,18 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect width="64" height="64" rx="12" fill="#1f5c7a"/>
-  <text x="32" y="42" fill="#fff" font-family="Georgia,serif" font-size="31" font-weight="700" text-anchor="middle">J</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="jaid-favicon-title">
+  <title id="jaid-favicon-title">JAID</title>
+  <rect width="512" height="512" rx="72" fill="#FBF7F0"/>
+  <g fill="#1F2A6B">
+    <path d="M132 0h87v120h-87z"/>
+    <path d="M392 132h120v87H392z"/>
+    <path d="M132 232h87v280h-87z"/>
+  </g>
+  <g fill="#B4472B">
+    <path d="M292 0h87v280h-87z"/>
+    <path d="M0 132h280v87H0z"/>
+    <path d="M292 392h87v120h-87z"/>
+  </g>
+  <g fill="#E3A62F">
+    <path d="M0 292h120v87H0z"/>
+    <path d="M232 292h280v87H232z"/>
+  </g>
 </svg>

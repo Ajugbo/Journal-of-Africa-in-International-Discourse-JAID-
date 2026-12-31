@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" role="img" aria-labelledby="jaid-mark-title">
+  <title id="jaid-mark-title">JAID woven threads mark</title>
+  <g fill="#1F2A6B">
+    <path d="M132 0h87v120h-87z"/>
+    <path d="M392 132h120v87H392z"/>
+    <path d="M132 232h87v280h-87z"/>
+  </g>
+  <g fill="#B4472B">
+    <path d="M292 0h87v280h-87z"/>
+    <path d="M0 132h280v87H0z"/>
+    <path d="M292 392h87v120h-87z"/>
+  </g>
+  <g fill="#E3A62F">
+    <path d="M0 292h120v87H0z"/>
+    <path d="M232 292h280v87H232z"/>
+  </g>
+</svg>

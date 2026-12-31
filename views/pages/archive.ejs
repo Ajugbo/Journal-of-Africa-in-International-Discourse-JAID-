@@ -1,6 +1,6 @@
 <section>
   <p class="eyebrow">Published research</p>
-  <h1>Archive</h1>
+  <h1><%= content.fields.heading %></h1>
   <form class="search" action="/archive" method="get" role="search">
     <label for="q">Search articles</label>
     <div class="search-row"><input id="q" type="search" name="q" value="<%= search %>" maxlength="100"><button type="submit">Search</button></div>
@@ -15,6 +15,6 @@
       </article>
     <% }) %>
   <% } else { %>
-    <p>No matching published material was found.</p>
+    <p><%= content.fields.noResults %></p>
   <% } %>
 </section>

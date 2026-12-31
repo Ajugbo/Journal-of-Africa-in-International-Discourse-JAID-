@@ -1,6 +1,6 @@
 <section>
   <p class="eyebrow">Get in touch</p>
-  <h1>Contact JAID</h1>
-  <% if (site.contactEmail) { %><p>Email the journal at <a href="mailto:<%= site.contactEmail %>"><%= site.contactEmail %></a>.</p><% } else { %><p>The journal’s contact address has not yet been announced.</p><% } %>
-  <p>For manuscript questions, please include your submission reference number if you have one. Do not send manuscript files by email; use the secure <a href="/submit">submission form</a>.</p>
+  <h1><%= content.fields.heading %></h1>
+  <% if (site.contactEmail) { %><p>Email the journal at <a href="mailto:<%= site.contactEmail %>"><%= site.contactEmail %></a>.</p><% } else { %><p><%= content.fields.noEmail %></p><% } %>
+  <p><%= content.fields.instructions %></p>
 </section>

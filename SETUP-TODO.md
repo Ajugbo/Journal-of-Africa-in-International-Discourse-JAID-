@@ -15,6 +15,8 @@ and are hidden from public pages; do not replace them with invented details.
 - [ ] `fees.internationalUsd`: fixed USD acceptance fee; until set, the site says
   “to be announced” and no international payment can be initialized.
 - [ ] `waiverCriteria` and `refundTerms`: approve specific eligibility and refund rules.
+- [ ] Review the special-issue call wording and set
+  `specialIssueCallApproved` to `true` in `config/site.json` after approval.
 - [ ] `editorialBoard`: names, titles, institutions, and ORCID URLs only after
   each person has agreed to be listed.
 

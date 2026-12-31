@@ -6,6 +6,7 @@
   <p><a href="/">Public journal</a></p>
   <h1>Editor dashboard</h1>
   <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+  <p><a class="button" href="/editor/pages">Edit pages</a></p>
   <form action="/editor/logout" method="post" class="inline-form"><input type="hidden" name="_csrf" value="<%= csrfToken %>"><button type="submit">Sign out</button></form>
   <section>
     <h2>Submissions</h2>

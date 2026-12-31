@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Edit pages | JAID</title><link rel="icon" href="/favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="/style.css">
+</head><body><main class="wrap editor-pages">
+  <p><a href="/editor">← Editor dashboard</a></p>
+  <p class="eyebrow">Database-backed content editor</p>
+  <h1>Edit pages</h1>
+  <p>Change plain text only. Markup and HTML are not accepted. Preview opens in a new tab and does not save changes.</p>
+  <% if (message) { %><p class="notice" role="status"><%= message %></p><% } %>
+  <form action="/editor/pages" method="get" class="page-picker">
+    <label for="page">Choose a page or policy</label>
+    <select id="page" name="page">
+      <% pageList.forEach((page) => { %>
+        <option value="<%= page.key %>" <%= page.key === pageKey ? 'selected' : '' %>><%= page.title %></option>
+      <% }) %>
+    </select>
+    <button type="submit">Load page</button>
+  </form>
+  <h2><%= selectedPage.title %></h2>
+  <form action="/editor/pages/save" method="post">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="page_key" value="<%= pageKey %>">
+    <% fields.forEach((field, index) => { %>
+      <label for="field-<%= index %>"><%= field.name.replaceAll('.', ' · ').replaceAll('-', ' ') %></label>
+      <textarea id="field-<%= index %>" name="field.<%= field.name %>" rows="<%= field.value.length > 160 ? 6 : 3 %>" maxlength="8000" required><%= field.value %></textarea>
+    <% }) %>
+    <div class="editor-actions">
+      <button type="submit">Save changes</button>
+      <button class="button-secondary" type="submit" formaction="/editor/pages/preview" formtarget="_blank">Preview without saving</button>
+    </div>
+  </form>
+  <form action="/editor/pages/undo" method="post" class="undo-form">
+    <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+    <input type="hidden" name="page_key" value="<%= pageKey %>">
+    <button type="submit" class="button-quiet" <%= undoAvailable ? '' : 'disabled' %>>Undo last saved edit</button>
+  </form>
+</main></body></html>
